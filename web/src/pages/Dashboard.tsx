@@ -9,6 +9,7 @@ import { useMe } from "../lib/auth.tsx";
 import { dist, ordinal, pct } from "../lib/format.ts";
 import { useLoad } from "../lib/hooks.ts";
 import { PoweredByStrava } from "../components/StravaBrand.tsx";
+import { formatElevation } from "../../../shared/units.ts";
 
 interface DashboardData {
   me: Me;
@@ -115,7 +116,12 @@ export function Dashboard() {
                         {s.bySport.map((b) => (
                           <li key={b.sport} className="spread small" style={{ padding: "6px 0" }}>
                             <span>{sportEmoji(b.sport)} {sportLabel(b.sport)} <span className="faint">· {pointsPerKm(b.sport)} pts/km</span></span>
-                            <span><strong>{formatPoints(b.points)}</strong> <span className="faint">({dist(b.distanceM, me.unit)})</span></span>
+                            <span>
+                              <strong>{formatPoints(b.points)}</strong>{" "}
+                              <span className="faint">
+                                ({dist(b.distanceM, me.unit)}{b.sport === "cycling" ? ` · ⛰️ ${formatElevation(b.elevationM, me.unit)}` : ""})
+                              </span>
+                            </span>
                           </li>
                         ))}
                       </ul>

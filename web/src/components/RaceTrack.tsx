@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Race, Standing } from "../lib/api.ts";
 import { formatPoints, sportEmoji } from "../../../shared/sports.ts";
-import type { Unit } from "../../../shared/units.ts";
+import { formatElevation, type Unit } from "../../../shared/units.ts";
 import { dist, formatDate, ordinal, pct, racerColors } from "../lib/format.ts";
 import { useElementWidth, usePrefersReducedMotion } from "../lib/hooks.ts";
 import { type Theme, useTheme } from "../lib/theme.tsx";
@@ -437,6 +437,9 @@ export function RaceTrack({ race, standings, meId, unit }: { race: Race; standin
           <div>{ordinal(focused.s.rank)} place · {pct(focused.s.progress, 1)} of goal</div>
           <div>{goalText(focused.s)}</div>
           {focused.s.bySport.length > 0 && <div className="faint">{sportBreakdown(focused.s, unit)}</div>}
+          {focused.s.user.sports.includes("cycling") && focused.s.climbM > 0 && (
+            <div className="faint">⛰️ {formatElevation(focused.s.climbM, unit)} climbed</div>
+          )}
           <div className="faint">
             {focused.s.finishedOn
               ? `Finished ${formatDate(focused.s.finishedOn)} 🎉`

@@ -14,6 +14,8 @@ export interface UserRow {
   photo_file: string | null;
   tracking_method: TrackingMethod;
   strava_share_consent: number;
+  /** Opt-in: show this user's individual Strava activities in the shared feed. */
+  strava_feed_consent: number;
   created_at: string;
   updated_at: string;
 }
@@ -30,6 +32,8 @@ export interface ActivityRow {
   started_at: string | null;
   distance_m: number;
   moving_time_s: number | null;
+  /** Total climb in metres (recorded for cycling). */
+  elevation_gain_m: number | null;
   notes: string | null;
   not_duplicate: number;
   created_at: string;

@@ -374,3 +374,43 @@ Deno.test("Strava walks and hikes count as walking", async () => {
   const list = await client.get("/api/activities");
   assertEquals(list.json.totalPoints, 30, "(6 + 9) km x 2 points; the run isn't her sport");
 });
+
+Deno.test("feed: Strava activities are shown to others only with the owner's feed opt-in", async () => {
+  resetDb();
+  const { s, client: fake } = fakeStrava();
+  setStravaClient(fake);
+  s.activities.set(1, { ...act(1, "Ride", 42, 0), total_elevation_gain: 610 });
+  const rider = await registerUser("Rita", "cycling");
+  await connect(rider.client);
+  await rider.client.post("/api/activities", { sport: "cycling", date: daysAgo(1), distance: 20, elevation: 150, notes: "Hilly loop" });
+  // A manual copy of the Strava ride: hidden from the feed once the Strava one is visible.
+  await rider.client.post("/api/activities", { sport: "cycling", date: daysAgo(0), distance: 42.3 });
+  const viewer = await registerUser("Vic", "running");
+
+  // Without the opt-in, others see the manual entries only; the owner sees everything (minus the twin).
+  let others = (await viewer.client.get("/api/feed")).json.items;
+  assertEquals(others.map((i: any) => i.source).sort(), ["manual", "manual"]);
+  const own = await rider.client.get("/api/feed");
+  assertEquals(own.json.items.map((i: any) => i.source).sort(), ["manual", "strava"]);
+  assertEquals(own.json.myStravaHidden, true);
+
+  await rider.client.post("/api/integrations/strava/feed-consent", { consent: true });
+  others = (await viewer.client.get("/api/feed")).json.items;
+  assertEquals(others.map((i: any) => i.source).sort(), ["manual", "strava"], "duplicate manual twin is hidden");
+  const ride = others.find((i: any) => i.source === "strava");
+  assertEquals(ride.elevationGainM, 610);
+  assertEquals(ride.points, 42);
+  assert(ride.externalUrl.endsWith("/activities/1"));
+  const manual = others.find((i: any) => i.source === "manual");
+  assertEquals(manual.notes, "Hilly loop");
+  assertEquals(manual.elevationGainM, 150);
+
+  // Climb totals for the race: Strava 610 m + manual 150 m.
+  const def = (await viewer.client.get("/api/races")).json.find((r: any) => r.isDefault);
+  const standing = (await viewer.client.get(`/api/races/${def.id}`)).json.standings.find((x: any) => x.user.name === "Rita");
+  assertEquals(standing.climbM, 760);
+
+  // Disconnecting with data deletion also withdraws the feed opt-in.
+  await rider.client.post("/api/integrations/strava/disconnect", { deleteImported: true });
+  assertEquals((await rider.client.get("/api/me")).json.stravaFeedConsent, false);
+});

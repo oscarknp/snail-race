@@ -186,13 +186,14 @@ export function upsertStravaActivity(userId: number, a: StravaActivity, override
     a.start_date,
     a.distance,
     a.moving_time ?? null,
+    a.total_elevation_gain ?? null,
   ];
   if (existing) {
     const r = run(
       `UPDATE activities SET sport = ?, source_sport_type = ?, name = ?, date = ?, started_at = ?, distance_m = ?, moving_time_s = ?,
-         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+         elevation_gain_m = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
        WHERE id = ? AND (sport IS NOT ? OR source_sport_type IS NOT ? OR name IS NOT ? OR date IS NOT ?
-         OR started_at IS NOT ? OR distance_m IS NOT ? OR moving_time_s IS NOT ?)`,
+         OR started_at IS NOT ? OR distance_m IS NOT ? OR moving_time_s IS NOT ? OR elevation_gain_m IS NOT ?)`,
       ...values,
       existing.id,
       ...values,
@@ -200,8 +201,8 @@ export function upsertStravaActivity(userId: number, a: StravaActivity, override
     return r.changes ? "updated" : "unchanged";
   }
   run(
-    `INSERT INTO activities (user_id, source, external_id, sport, source_sport_type, name, date, started_at, distance_m, moving_time_s)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO activities (user_id, source, external_id, sport, source_sport_type, name, date, started_at, distance_m, moving_time_s, elevation_gain_m)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     userId,
     PROVIDER,
     externalId,
@@ -416,7 +417,7 @@ function removeConnection(userId: number, deleteImported: boolean) {
     if (deleteImported) {
       run("DELETE FROM activities WHERE user_id = ? AND source = ?", userId, PROVIDER);
       run("DELETE FROM user_sport_mapping WHERE user_id = ? AND provider = ?", userId, PROVIDER);
-      run("UPDATE users SET tracking_method = 'manual', strava_share_consent = 0 WHERE id = ?", userId);
+      run("UPDATE users SET tracking_method = 'manual', strava_share_consent = 0, strava_feed_consent = 0 WHERE id = ?", userId);
     }
   });
 }

@@ -139,6 +139,13 @@ export const integrations = new Hono<AppEnv>()
     await disconnect(user.id, body.deleteImported);
     return c.json(stravaDetails(user.id));
   })
+  .post("/strava/feed-consent", async (c) => {
+    // Separate opt-in for showing individual Strava activities (not just totals) to other racers.
+    const user = currentUser(c);
+    const body = parse(z.object({ consent: z.boolean() }), await jsonBody(c));
+    run("UPDATE users SET strava_feed_consent = ? WHERE id = ?", body.consent ? 1 : 0, user.id);
+    return c.json({ consent: body.consent });
+  })
   .post("/strava/consent", async (c) => {
     const user = currentUser(c);
     const body = parse(z.object({ consent: z.boolean() }), await jsonBody(c));

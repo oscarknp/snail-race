@@ -44,6 +44,8 @@ export interface SportTotal {
   sport: string;
   distanceM: number;
   points: number;
+  /** Total climb in metres (tracked for cycling). Doesn't affect points. */
+  elevationM: number;
 }
 
 export interface Standing {
@@ -57,6 +59,8 @@ export interface Standing {
   /** Counted distance across all of the racer's sports. */
   distanceM: number;
   bySport: SportTotal[];
+  /** Climb from counted cycling rides in this race, in metres. Shown only; doesn't change the goal. */
+  climbM: number;
   /** True when any counted activity was imported from Strava (the UI credits Strava then). */
   fromStrava: boolean;
   finishedOn: string | null;
@@ -93,13 +97,14 @@ export function raceStandings(race: RaceRow): Standing[] {
     let points = 0;
     let distanceM = 0;
     let finishedOn: string | null = null;
-    const bySport = new Map<string, SportTotal>(sports.map((sp) => [sp, { sport: sp, distanceM: 0, points: 0 }]));
+    const bySport = new Map<string, SportTotal>(sports.map((sp) => [sp, { sport: sp, distanceM: 0, points: 0, elevationM: 0 }]));
     for (const a of counted) {
       points += a.points;
       distanceM += a.distance_m;
       const t = bySport.get(a.sport)!;
       t.distanceM += a.distance_m;
       t.points += a.points;
+      t.elevationM += a.elevation_gain_m ?? 0;
       if (goal && !finishedOn && points >= goal) finishedOn = a.date;
     }
     return {
@@ -111,6 +116,7 @@ export function raceStandings(race: RaceRow): Standing[] {
       remainingPoints: goal ? Math.max(0, goal - points) : null,
       distanceM,
       bySport: [...bySport.values()],
+      climbM: bySport.get("cycling")?.elevationM ?? 0,
       fromStrava: counted.some((a) => a.source === "strava"),
       finishedOn,
       activityCount: counted.length,

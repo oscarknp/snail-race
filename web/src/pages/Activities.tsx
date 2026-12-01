@@ -9,6 +9,7 @@ import { useMe } from "../lib/auth.tsx";
 import { dist, formatDate } from "../lib/format.ts";
 import { useLoad } from "../lib/hooks.ts";
 import { PoweredByStrava } from "../components/StravaBrand.tsx";
+import { formatElevation } from "../../../shared/units.ts";
 
 type Filter = "all" | "manual" | "strava" | "excluded";
 
@@ -105,6 +106,7 @@ export function ActivityRow({ activity: a, unit, compact = false }: { activity: 
         <div className="meta">
           <span>{formatDate(a.date)}</span>
           <span>{sportLabel(a.sport)}{a.sourceSportType && a.source !== "manual" ? ` (${a.sourceSportType})` : ""}</span>
+          {a.sport === "cycling" && a.elevationGainM ? <span>⛰️ {formatElevation(a.elevationGainM, unit)}</span> : null}
           <span className={`badge ${manual ? "badge-manual" : "badge-strava"}`}>{manual ? "Manual" : "Strava"}</span>
           {a.counts ? <span className="badge badge-ok">Counts</span> : <span className="badge badge-off" title={a.excludedLabel ?? ""}>Not counted</span>}
         </div>

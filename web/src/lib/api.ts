@@ -55,6 +55,8 @@ export interface Me extends PublicUser {
   email: string;
   trackingMethod: "manual" | "strava" | "both";
   stravaShareConsent: boolean;
+  /** Opt-in: individual Strava activities appear in the shared feed. */
+  stravaFeedConsent: boolean;
   createdAt: string;
 }
 
@@ -70,6 +72,8 @@ export interface Activity {
   /** Points at the sport's rate (counted or not). */
   points: number;
   movingTimeS: number | null;
+  /** Climb in metres (cycling only). */
+  elevationGainM: number | null;
   notes: string | null;
   counts: boolean;
   excludedReason: string | null;
@@ -90,7 +94,9 @@ export interface Standing {
   remainingPoints: number | null;
   /** Counted distance across all of their sports. */
   distanceM: number;
-  bySport: { sport: Sport; distanceM: number; points: number }[];
+  bySport: { sport: Sport; distanceM: number; points: number; elevationM: number }[];
+  /** Climb from counted cycling rides in this race, in metres (doesn't affect points). */
+  climbM: number;
   /** Some of this racer's counted distance was imported from Strava. */
   fromStrava: boolean;
   finishedOn: string | null;
@@ -118,4 +124,29 @@ export interface RaceDetail {
   race: Race;
   standings: Standing[];
   invited: { id: number; name: string }[];
+}
+
+export interface FeedItem {
+  id: number;
+  user: PublicUser;
+  isMine: boolean;
+  source: string;
+  sport: string;
+  name: string | null;
+  date: string;
+  startedAt: string | null;
+  distanceM: number;
+  movingTimeS: number | null;
+  elevationGainM: number | null;
+  notes: string | null;
+  /** Points earned, or null when the sport isn't one of the racer's sports. */
+  points: number | null;
+  externalUrl: string | null;
+}
+
+export interface FeedPage {
+  items: FeedItem[];
+  nextCursor: string | null;
+  /** The viewer has Strava activities that others can't see (feed opt-in is off). */
+  myStravaHidden: boolean;
 }

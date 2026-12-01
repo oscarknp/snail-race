@@ -211,6 +211,15 @@ const MIGRATIONS: string[] = [
     SELECT r.id, u.id, 'joined' FROM races r CROSS JOIN users u WHERE r.is_default = 1
   ON CONFLICT (race_id, user_id) DO UPDATE SET status = 'joined';
   `,
+  // v7: elevation gain on activities (shown for cycling) and an opt-in for showing individual
+  // Strava activities in the shared feed. Strava connections re-read their history once so
+  // already-imported rides get their elevation.
+  `
+  ALTER TABLE activities ADD COLUMN elevation_gain_m REAL;
+  ALTER TABLE users ADD COLUMN strava_feed_consent INTEGER NOT NULL DEFAULT 0;
+  UPDATE integration_connections SET sync_cursor = NULL;
+  CREATE INDEX activities_feed ON activities(date DESC, id DESC);
+  `,
 ];
 
 let db: DatabaseSync | null = null;

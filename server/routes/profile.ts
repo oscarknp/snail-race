@@ -25,6 +25,7 @@ export function meResponse(u: UserRow) {
     email: u.email,
     trackingMethod: u.tracking_method,
     stravaShareConsent: Boolean(u.strava_share_consent),
+    stravaFeedConsent: Boolean(u.strava_feed_consent),
     createdAt: u.created_at,
   };
 }

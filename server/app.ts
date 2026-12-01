@@ -6,6 +6,7 @@ import { loadUser } from "./lib/session.ts";
 import { activities } from "./routes/activities.ts";
 import { auth } from "./routes/auth.ts";
 import { dashboard } from "./routes/dashboard.ts";
+import { feed } from "./routes/feed.ts";
 import { integrations } from "./routes/integrations.ts";
 import { profile } from "./routes/profile.ts";
 import { races } from "./routes/races.ts";
@@ -55,6 +56,7 @@ export function createApp() {
   app.route("/api/activities", activities);
   app.route("/api/races", races);
   app.route("/api/dashboard", dashboard);
+  app.route("/api/feed", feed);
   app.route("/api/integrations", integrations);
   app.get("/api/health", (c) => c.json({ ok: true }));
   app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));

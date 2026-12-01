@@ -33,7 +33,9 @@ with 600 of 1,200 points sits at 50%, level with a one-sport racer at 450 of 900
 - **Racers**: without a photo you fly a cartoon propeller plane in your own colour, which turns to face its direction of flight. With a photo, a round badge with pilot wings replaces the plane on the route and on every profile view.
 - **The race**: a large animated sky scene with a dotted flight route, a takeoff runway, waypoints at 25/50/75%, a landing runway with control tower and windsock, gold pilot wings for the leader, name tags and a contrail behind your own plane. Planes glide forward (propellers spinning) when their share of their points goal changes. Wide screens get a looping route and phones a switchback.
 - **Activities**: log sport, date, distance and notes. Each activity shows the points it earned. Only your race sports count; other sports stay in your history. Edit or delete your own entries. Negative, zero, absurd and future entries are rejected on both client and server.
-- **Leaderboard**: ranked by share of each racer's points goal, with sports, points, goal, points to go and distance.
+- **Leaderboard**: ranked by share of each racer's points goal, with sports, points, goal, points to go, distance and ⛰️ climb (cyclists).
+- **Feed**: everyone's activities, newest first, 20 at a time, like a Strava feed. Each card has a corner tag for its source (✍️ Manual or via Strava), plus distance, points, climb, time, speed or pace, and notes. A racer's profile page lists their own recent activities.
+- **Elevation (cycling)**: rides record their climb, imported from Strava or typed in by hand (metres, or feet for mile users). It's shown on the dashboard, leaderboard, feed and race track, and never changes points.
 - **Races**: everyone joins the welcome race (Drrrrrrrrastic Decemberrrrrrr, 1–25 December; set with `DEFAULT_RACE_*`). Create races with a name and start and end dates, then invite people. Everyone races to their own points goal using activities inside the dates. Invitees can join or decline. Completed races show a podium.
 - **Dashboard**: your racer, points and distance, race position, progress to your points goal with a per-sport breakdown, recent activities, invitations and sync problems.
 - **Strava (optional)**: OAuth connect, encrypted tokens, automatic import, webhooks plus scheduled fallback sync, "Sync now", Strava-type to race-sport mapping review, import history, duplicate handling, and disconnect with data deletion.
@@ -150,13 +152,13 @@ Strava's [API Agreement](https://www.strava.com/legal/api) says Strava data prov
 Sky Race handles this as follows:
 
 - Connecting requires an explicit opt-in: *"my Strava distance totals are shown to people in my races."* Users can withdraw it at any time, and their Strava distance then stops counting.
-- Other people only ever see **aggregate totals**. Individual Strava activities (names, dates, times) are visible only to their owner.
+- Other people see **aggregate totals** (with that opt-in). Individual Strava activities appear in the shared feed only if their owner ticks a **separate** opt-in on their profile, "Show my Strava activities in the feed", which is off by default. Without it, they're visible only to their owner. Disconnecting with data deletion turns both opt-ins off.
 - Branding follows Strava's [brand guidelines](https://developers.strava.com/guidelines/), using the official, unmodified
   files in [web/public/strava](web/public/strava) via [StravaBrand.tsx](web/src/components/StravaBrand.tsx):
   - the official **Connect with Strava** button starts the OAuth flow (also used for *Reconnect*);
   - the official **Powered by Strava** logo appears wherever Strava data is shown: the Strava settings, the activity
     list and dashboard when imported activities are listed, and race standings, leaderboards and profile pages
-    whenever a total includes Strava-imported distance (`fromStrava` on each standing);
+    whenever a total includes Strava-imported distance (`fromStrava` on each standing), and in the feed when it lists Strava activities;
   - the official **Compatible with Strava** logo sits in the site footer;
   - logos switch between Strava's own orange (day) and white (night) versions, never recoloured or animated;
   - each imported activity links to its original with bold, Strava-orange **View on Strava** text.

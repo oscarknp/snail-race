@@ -1,6 +1,6 @@
 import { createContext, type FormEvent, type ReactNode, useCallback, useContext, useState } from "react";
 import { formatPoints, isSport, pointsFor, pointsPerKm, SPORTS, sportLabel } from "../../../shared/sports.ts";
-import { fromMeters, toMeters, type Unit } from "../../../shared/units.ts";
+import { elevationFromMeters, elevationUnit, fromMeters, toMeters, type Unit } from "../../../shared/units.ts";
 import { type Activity, api, ApiError, notifyDataChanged } from "../lib/api.ts";
 import { useMe } from "../lib/auth.tsx";
 import { dist, todayIso } from "../lib/format.ts";
@@ -23,6 +23,9 @@ function ActivityForm({ initial, onDone }: { initial?: Activity; onDone: () => v
   const [distance, setDistance] = useState(initial ? String(Math.round(fromMeters(initial.distanceM, me.unit) * 100) / 100) : "");
   const [name, setName] = useState(initial?.name ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [elevation, setElevation] = useState(
+    initial?.elevationGainM != null ? String(Math.round(elevationFromMeters(initial.elevationGainM, me.unit))) : "",
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,6 +36,7 @@ function ActivityForm({ initial, onDone }: { initial?: Activity; onDone: () => v
     const local: Record<string, string> = {};
     if (!distance.trim() || !Number.isFinite(value)) local.distance = "Enter a distance";
     else if (value <= 0) local.distance = "Distance must be greater than zero";
+    if (sport === "cycling" && elevation.trim() && !(Number(elevation) >= 0)) local.elevation = "Enter the climb as a positive number";
     if (!date) local.date = "Pick a date";
     else if (date > todayIso()) local.date = "That date is in the future — even jets can't time travel";
     setErrors(local);
@@ -40,7 +44,15 @@ function ActivityForm({ initial, onDone }: { initial?: Activity; onDone: () => v
     if (Object.keys(local).length) return;
     setBusy(true);
     try {
-      const body = { sport, date, distance: value, unit, name, notes };
+      const body = {
+        sport,
+        date,
+        distance: value,
+        unit,
+        name,
+        notes,
+        elevation: sport === "cycling" && elevation.trim() ? Number(elevation) : null,
+      };
       const saved = initial
         ? await api<Activity>(`/activities/${initial.id}`, { method: "PATCH", body })
         : await api<Activity>("/activities", { body });
@@ -104,10 +116,26 @@ function ActivityForm({ initial, onDone }: { initial?: Activity; onDone: () => v
           <input id="act-date" className="input" type="date" max={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} aria-invalid={Boolean(errors.date)} required />
         </Field>
       </div>
+      {sport === "cycling" && (
+        <Field label={`Climb (optional, ${elevationUnit(unit)})`} id="act-elevation" error={errors.elevation} hint="Total elevation gain. Shown on the leaderboard; it doesn't change your points.">
+          <input
+            id="act-elevation"
+            className="input"
+            type="number"
+            inputMode="numeric"
+            min="0"
+            step="1"
+            placeholder={unit === "km" ? "450" : "1500"}
+            value={elevation}
+            onChange={(e) => setElevation(e.target.value)}
+            aria-invalid={Boolean(errors.elevation)}
+          />
+        </Field>
+      )}
       <Field label="Title (optional)" id="act-name" error={errors.name}>
         <input id="act-name" className="input" maxLength={80} placeholder="Morning plod" value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
-      <Field label="Notes (optional)" id="act-notes" error={errors.notes} hint={`${notes.length}/500`}>
+      <Field label="Notes (optional)" id="act-notes" error={errors.notes} hint={`${notes.length}/500 · visible to other racers in the feed`}>
         <textarea id="act-notes" className="input" maxLength={500} placeholder="Strong tailwind. Overtook a glider." value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Field>
       <button type="submit" className="btn btn-primary btn-block" disabled={busy}>

@@ -326,6 +326,14 @@ function TrackingSettings() {
       notifyDataChanged();
     });
 
+  const setFeedShare = (value: boolean) =>
+    run("feed-consent", async () => {
+      await api("/integrations/strava/feed-consent", { body: { consent: value } });
+      setMe(await api<Me>("/me"));
+      notifyDataChanged();
+      toast(value ? "Your Strava activities now appear in the feed" : "Your Strava activities are hidden from the feed");
+    });
+
   const conn = data?.connection;
 
   return (
@@ -479,6 +487,13 @@ function TrackingSettings() {
           <label className="checkbox">
             <input type="checkbox" checked={me.stravaShareConsent} onChange={(e) => setShare(e.target.checked)} disabled={busy === "consent"} />
             <span>Show my Strava distance totals to people in my races (needed for Strava distance to count)</span>
+          </label>
+          <label className="checkbox">
+            <input type="checkbox" checked={me.stravaFeedConsent} onChange={(e) => setFeedShare(e.target.checked)} disabled={busy === "feed-consent"} />
+            <span>
+              Show my Strava activities in the feed (title, date, distance, time, climb and a “View on Strava” link). Off by default:
+              without it, only you see them.
+            </span>
           </label>
 
           <div>

@@ -17,6 +17,7 @@ export interface StravaActivity {
   sport_type?: string;
   distance: number;
   moving_time?: number;
+  total_elevation_gain?: number;
   start_date: string;
   start_date_local: string;
   manual?: boolean;

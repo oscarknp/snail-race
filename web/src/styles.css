@@ -442,3 +442,21 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
 .strava-credit img { display: block; height: 16px; width: auto; }
 .footer .compatible { display: inline-flex; vertical-align: middle; }
 .footer .compatible img { height: 14px; width: auto; }
+
+/* ---------- Feed ---------- */
+.feed { display: grid; gap: 14px; }
+.feed-card { position: relative; background: var(--paper); border: 1px solid var(--card-border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; }
+.feed-head { padding-right: 96px; }
+.feed-when { display: block; font-size: 0.85rem; }
+.feed-source { position: absolute; top: 12px; right: 12px; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; letter-spacing: 0.02em; }
+.feed-source.manual { background: var(--badge-off-bg); color: var(--ink-soft); }
+.feed-source.strava { background: var(--badge-strava-bg); color: var(--badge-strava-text); }
+.feed-title { margin: 10px 0 6px; font-size: 1.3rem; }
+.feed-stats { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; }
+.feed-stats dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); font-weight: 700; }
+.feed-stats dd { margin: 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--heading); }
+.feed-notes { margin: 10px 0 0; color: var(--ink-soft); white-space: pre-line; }
+/* Strava's guidelines: "View on Strava" must be bold, underlined or #FC5200. */
+.view-on-strava { display: inline-block; margin-top: 10px; font-weight: 700; color: var(--strava); }
+.view-on-strava:hover { color: var(--strava); text-decoration: underline; }
+@media (min-width: 900px) { .feed-page .feed { max-width: 720px; } }

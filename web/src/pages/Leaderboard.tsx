@@ -6,6 +6,7 @@ import { useMe } from "../lib/auth.tsx";
 import { dist, formatDate, pct } from "../lib/format.ts";
 import { useLoad } from "../lib/hooks.ts";
 import { PoweredByStrava } from "../components/StravaBrand.tsx";
+import { formatElevation } from "../../../shared/units.ts";
 
 export function Leaderboard() {
   const me = useMe();
@@ -51,6 +52,7 @@ export function Leaderboard() {
                   <th scope="col" className="num">Goal</th>
                   <th scope="col" className="num">To go</th>
                   <th scope="col" className="num">Distance</th>
+                  <th scope="col" className="num" title="Elevation gained on rides in this race">⛰️ Climb</th>
                 </tr>
               </thead>
               <tbody>
@@ -81,6 +83,9 @@ export function Leaderboard() {
                     </td>
                     <td className="num" title={s.bySport.map((b) => `${sportLabel(b.sport)}: ${dist(b.distanceM, me.unit)}`).join(", ")}>
                       {dist(s.distanceM, me.unit)}
+                    </td>
+                    <td className="num">
+                      {s.user.sports.includes("cycling") ? formatElevation(s.climbM, me.unit) : <span className="faint">—</span>}
                     </td>
                   </tr>
                 ))}

@@ -7,6 +7,7 @@ import { CompatibleWithStrava } from "./StravaBrand.tsx";
 const LINKS = [
   { to: "/", label: "Sky Race", end: true },
   { to: "/dashboard", label: "My Dashboard" },
+  { to: "/feed", label: "Feed" },
   { to: "/activities", label: "Activities" },
   { to: "/leaderboard", label: "Leaderboard" },
   { to: "/races", label: "Races" },

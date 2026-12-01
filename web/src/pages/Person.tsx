@@ -6,6 +6,7 @@ import { api, type PublicUser, type Race, type Standing } from "../lib/api.ts";
 import { useMe } from "../lib/auth.tsx";
 import { dist, formatDate, ordinal, pct } from "../lib/format.ts";
 import { useLoad } from "../lib/hooks.ts";
+import { FeedList } from "../components/Feed.tsx";
 import { PoweredByStrava } from "../components/StravaBrand.tsx";
 
 interface PersonData {
@@ -58,6 +59,10 @@ export function Person() {
           ))}
         </ul>
         {data.races.some((r) => r.standing?.fromStrava) && <PoweredByStrava />}
+      </section>
+      <section style={{ marginTop: 20 }}>
+        <h2>Recent activities</h2>
+        <FeedList unit={me.unit} userId={user.id} emptyText={`${user.name} hasn't logged anything visible yet.`} />
       </section>
     </main>
   );

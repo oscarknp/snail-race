@@ -10,6 +10,7 @@ import { ThemeProvider } from "./lib/theme.tsx";
 import { Activities } from "./pages/Activities.tsx";
 import { ForgotPassword, Login, Register, ResetPassword } from "./pages/Auth.tsx";
 import { Dashboard } from "./pages/Dashboard.tsx";
+import { Feed } from "./pages/Feed.tsx";
 import { Landing } from "./pages/Landing.tsx";
 import { Leaderboard } from "./pages/Leaderboard.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
@@ -53,6 +54,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="forgot-password" element={<ForgotPassword />} />
                 <Route path="reset-password" element={<ResetPassword />} />
                 <Route path="dashboard" element={<Private><Dashboard /></Private>} />
+                <Route path="feed" element={<Private><Feed /></Private>} />
                 <Route path="activities" element={<Private><Activities /></Private>} />
                 <Route path="leaderboard" element={<Private><Leaderboard /></Private>} />
                 <Route path="races" element={<Private><Races /></Private>} />

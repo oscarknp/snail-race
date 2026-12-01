@@ -293,3 +293,44 @@ Deno.test("walking: 2 points per km, goal 500, and only on its own", async () =>
   // Switching to walking alone is fine.
   assertEquals((await runner.client.patch("/api/me", { sports: ["walking"] })).json.goalPoints, 500);
 });
+
+Deno.test("feed: everyone's manual activities, newest first, with paging and a per-user filter", async () => {
+  resetDb();
+  const a = await registerUser("Ann", "running");
+  const b = await registerUser("Ben", ["cycling", "swimming"]);
+  for (let i = 0; i < 25; i++) await a.client.post("/api/activities", { sport: "running", date: daysAgo(i % 5), distance: 3 + i });
+  await b.client.post("/api/activities", { sport: "cycling", date: today(), distance: 30, elevation: 420 });
+  await b.client.post("/api/activities", { sport: "rowing", date: today(), distance: 5 }); // not one of Ben's sports
+
+  const first = await b.client.get("/api/feed");
+  assertEquals(first.json.items.length, 20);
+  assert(first.json.nextCursor);
+  const dates = first.json.items.map((i: any) => i.date);
+  assertEquals(dates, [...dates].sort().reverse(), "newest first");
+  const second = await b.client.get(`/api/feed?before=${encodeURIComponent(first.json.nextCursor)}`);
+  assertEquals(second.json.items.length, 7);
+  assertEquals(second.json.nextCursor, null);
+  const ids = [...first.json.items, ...second.json.items].map((i: any) => i.id);
+  assertEquals(new Set(ids).size, 27, "no item twice across pages");
+
+  const bens = (await a.client.get(`/api/feed?user=${b.user.id}`)).json.items;
+  assertEquals(bens.length, 2);
+  const ride = bens.find((i: any) => i.sport === "cycling");
+  assertEquals(ride.elevationGainM, 420);
+  assertEquals(ride.points, 30);
+  assertEquals(bens.find((i: any) => i.sport === "rowing").points, null, "no points outside the racer's sports");
+  assertEquals(ride.isMine, false);
+});
+
+Deno.test("elevation: kept for cycling only, in feet for mile users, validated", async () => {
+  resetDb();
+  const { client } = await registerUser("Clem", "cycling");
+  const run = await client.post("/api/activities", { sport: "running", date: today(), distance: 5, elevation: 100 });
+  assertEquals(run.json.elevationGainM, null);
+  const ride = await client.post("/api/activities", { sport: "cycling", date: today(), distance: 50, elevation: 1000, unit: "mi" });
+  assertEquals(Math.round(ride.json.elevationGainM), 305, "1000 ft");
+  assertEquals((await client.post("/api/activities", { sport: "cycling", date: today(), distance: 5, elevation: -3 })).status, 400);
+  assertEquals((await client.post("/api/activities", { sport: "cycling", date: today(), distance: 5, elevation: 50000 })).status, 400);
+  const dash = (await client.get("/api/dashboard")).json.myStanding;
+  assertEquals(Math.round(dash.climbM), 305);
+});
